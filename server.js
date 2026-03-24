@@ -35,6 +35,12 @@ app.post("/notes", (req, res, next) => {
   }
 });
 
+app.use("/", (req, res, next) => {
+  next({status: 404,
+    message: "Endpoint not found",
+  })
+});
+
 app.listen(PORT, () => {
   console.log(`Listening on port ${PORT}...`);
 });
