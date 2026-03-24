@@ -11,44 +11,16 @@ app.use((req, res, next) => {
 });
 
 // /notes endpoints
-const notes = require("./data/notes");
+app.use("/notes", require("./api/notes"));
 
-app.get("/notes", (req, res) => {
-  res.json(notes);
+app.use((req, res, next) => {
+  next({ status: 404, message: "Endpoint not found." });
 });
 
-app.get("/notes/:id", (req, res, next) => {
-  const { id } = req.params;
-  const note = notes.find((n) => n.id === +id);
-  if (note) {
-    res.json(note);
-  } else {
-    next({status: 404, 
-      message: `Note with id ${id} does not exist`,
-    })
-  }
-});
-
-app.post("/notes", (req, res, next) => {
-  const { text } = req.body;
-  if (text) {
-    notes.push({ id: notes.length + 1, text });
-    res.status(201).json(notes.at(-1));
-  } else {
-    next({status: 400, message: `New note must have a text`});
-  }
-});
-
-app.use( (req, res, next) => {
-  next({status: 404,
-    message: "Endpoint not found",
-  })
-});
-
-app.use((req, res, next, error ) => {
+app.use((error, req, res, next ) => {
   console.error(error)
   res.status(error.status ?? 500);
-  res.json(error.message ?? `Sorry something went wrong!`);
+  res.json(error.message ?? "Sorry something went wrong!");
 });
 
 
